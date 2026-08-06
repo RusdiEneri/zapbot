@@ -79,3 +79,6 @@ export function safeJsonParse(input, fallback = null) {
 export function truncate(text, maxLength) {
    return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
 }
+
+
+export const toCapitalize = (text = '') => text.charAt(0).toUpperCase() + text.slice(1).trim();
