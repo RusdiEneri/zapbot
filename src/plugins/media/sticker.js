@@ -15,8 +15,6 @@ export default {
    /** @param {import('#types').CommandContext} command */
    async execute(command) {
       const { ctx } = command;
-      // .sticker replying to media converts the quoted message; .sticker sent
-      // directly as a caption converts the message itself.
       const target = command.quoted?.message ?? command.raw.message;
       const kind = ctx.utils.media.getMessageKind(target);
 
@@ -27,6 +25,13 @@ export default {
 
       try {
          const bytes = await ctx.client.message.downloadBytes(target);
+         
+         // Cek keamanan jika data kosong
+         if (!bytes || (bytes.length === 0 && bytes.byteLength === 0)) {
+            await command.reply('⚠️ Gagal mendownload gambar. Media mungkin sudah kedaluwarsa (expired). Coba kirim gambar baru!');
+            return;
+         }
+
          const buffer = await ctx.utils.sticker.createSticker(Buffer.from(bytes), {
             pack: ctx.config.get('autoSticker.packname', 'Bot Sticker'),
             author: ctx.config.get('autoSticker.author', 'Developer'),
